@@ -2,8 +2,11 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 足球去中心化競技場 — 賽事中心與重播</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AI 足球八角形競技場 — 觀戰與重播</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -36,16 +39,16 @@
 
       <!-- Quick Toggles -->
       <div class="top-actions" id="topActions">
-        <button id="btnHub" class="chip highlight-btn spec-secondary" title="快捷鍵 H：開啟對戰總覽與精選資料庫">🏆 對戰總覽 [H]</button>
-        <button id="btnVision" class="chip spec-secondary" title="快捷鍵 V：顯示選中選手的 130° 視野扇形">視野 [V]</button>
-        <button id="btnSignals" class="chip active spec-secondary" title="快捷鍵 S：顯示暗號波紋與對手攔截虛線">暗號 [S]</button>
-        <button id="btnTags" class="chip active spec-secondary" title="快捷鍵 T：顯示選手標籤">標籤 [T]</button>
-        <button id="btnActionCam" class="chip active spec-secondary" title="快捷鍵 R：進球自動切換 2.25× 鏡頭放大 0.22× 慢動作特寫重播">🎥 特寫 [R]</button>
-        <button id="btnMute" class="chip active spec-secondary" title="快捷鍵 M：切換合成音效">🔊 音效 [M]</button>
+        <button id="btnHub" class="chip highlight-btn" title="開啟對戰總覽與精選資料庫">🏆 選場</button>
+        <button id="btnVision" class="chip spec-secondary" title="顯示選中選手的 130° 視野扇形">視野</button>
+        <button id="btnSignals" class="chip active spec-secondary" title="顯示暗號波紋與對手攔截虛線">暗號</button>
+        <button id="btnTags" class="chip active spec-secondary" title="顯示選手標籤">標籤</button>
+        <button id="btnActionCam" class="chip active spec-secondary" title="進球自動切換 2.25× 鏡頭放大 0.22× 慢動作特寫重播">🎥 特寫</button>
+        <button id="btnMute" class="chip active spec-secondary" title="切換合成音效">🔊 音效</button>
         <button id="btnStats" class="chip spec-secondary" title="開啟賽事數據面板">📊 數據</button>
-        <button id="btnSpecTools" class="chip hidden" title="展開／收合觀賽快捷工具">⚙ 工具</button>
+        <button id="btnSpecTools" class="chip" title="展開／收合快捷工具">⚙ 工具</button>
         <button id="btnFullscreen" class="chip hidden" title="切換瀏覽器全螢幕">⛶ 全螢幕</button>
-        <button id="btnSpectator" class="chip spectator-btn" title="快捷鍵 F：進入／退出全畫面觀賽模式">📺 觀賽模式 [F]</button>
+        <button id="btnSpectator" class="chip spectator-btn" title="進入／退出全畫面觀賽模式">📺 觀賽</button>
       </div>
     </header>
 
@@ -74,7 +77,9 @@
       <!-- Timeline & Replay Controls -->
       <div class="controls-row">
         <div class="playback-group">
-          <button id="btnPlayPause" class="btn primary" title="空白鍵">▶ 播放</button>
+          <button id="btnPrevGoal" class="btn icon-btn" title="跳到上一顆進球">⏮</button>
+          <button id="btnPlayPause" class="btn primary play-btn" title="空白鍵">▶ 播放</button>
+          <button id="btnNextGoal" class="btn icon-btn" title="跳到下一顆進球">⏭</button>
           <select id="speedSelect" title="播放倍速">
             <option value="0.25">0.25×</option>
             <option value="0.5">0.5×</option>
@@ -142,9 +147,9 @@
       </div>
 
       <div class="hub-tabs">
-        <button class="hub-tab active" data-tab="highlights">🏆 十場精選</button>
-        <button class="hub-tab" data-tab="all">📚 全部對戰</button>
-        <button class="hub-tab" data-tab="standings">📈 4v4 總戰績</button>
+        <button class="hub-tab active" data-tab="highlights">🏆 精選對戰</button>
+        <button class="hub-tab" data-tab="all">📚 全部場次</button>
+        <button class="hub-tab" data-tab="standings">📈 總戰績</button>
       </div>
 
       <!-- Tab: Top 10 Highlights -->

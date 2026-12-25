@@ -38,6 +38,8 @@ const centerBanner = document.getElementById("centerBanner");
 const modeBadge = document.getElementById("modeBadge");
 const tickerText = document.getElementById("tickerText");
 const btnPlayPause = document.getElementById("btnPlayPause");
+const btnPrevGoal = document.getElementById("btnPrevGoal");
+const btnNextGoal = document.getElementById("btnNextGoal");
 const speedSelect = document.getElementById("speedSelect");
 const frameCounter = document.getElementById("frameCounter");
 const timelineSlider = document.getElementById("timelineSlider");
@@ -2190,10 +2192,10 @@ const setSpectatorMode = (on) => {
   btnSpecTools?.classList.remove("active");
   if (btnSpectator) {
     btnSpectator.classList.toggle("active", state.spectatorMode);
-    btnSpectator.textContent = state.spectatorMode ? "✕ 退出觀賽 [F]" : "📺 觀賽模式 [F]";
+    btnSpectator.textContent = state.spectatorMode ? "✕ 退出" : "📺 觀賽";
   }
   if (btnSpecTools) {
-    btnSpecTools.classList.toggle("hidden", !state.spectatorMode);
+    btnSpecTools.classList.toggle("hidden", false);
   }
   if (btnFullscreen) {
     btnFullscreen.classList.toggle("hidden", !state.spectatorMode);
@@ -2229,6 +2231,51 @@ btnTags.addEventListener("click", toggleTags);
 btnActionCam?.addEventListener("click", toggleActionCam);
 btnSpecTools?.addEventListener("click", toggleSpecTools);
 btnSpectator?.addEventListener("click", toggleSpectator);
+
+// Prev / Next Goal jump buttons for easy tablet highlight scrubbing
+function getGoalFrameIndices() {
+  const out = [];
+  for (let i = 0; i < state.frames.length; i++) {
+    if ((state.frames[i]?.ev || []).some((e) => e.type === "goal")) out.push(i);
+  }
+  return out;
+}
+function jumpToGoal(dir) {
+  if (state.mode !== "replay" || state.frames.length === 0) return;
+  audio.unlock();
+  exitSlowMo();
+  state.pendingSlowmo = null;
+  const goals = getGoalFrameIndices();
+  if (goals.length === 0) return;
+  let target = null;
+  if (dir > 0) {
+    target = goals.find((g) => g > state.frameIdx + 55);
+    if (target === undefined) target = goals[0];
+  } else {
+    for (let i = goals.length - 1; i >= 0; i--) {
+      if (goals[i] < state.frameIdx - 20) { target = goals[i]; break; }
+    }
+    if (target === null) target = goals[goals.length - 1];
+  }
+  state.frameIdx = Math.max(0, target - 42);
+  state.ballTrail = [];
+  state.effects = [];
+  const start = Math.max(0, state.frameIdx - 8);
+  for (let i = start; i <= state.frameIdx; i++) recordBallTrail(state.frames[i]);
+  state.playing = true;
+  btnPlayPause.textContent = "⏸ 暫停";
+}
+btnPrevGoal?.addEventListener("click", () => jumpToGoal(-1));
+btnNextGoal?.addEventListener("click", () => jumpToGoal(1));
+
+// Close tools popover when tapping outside on tablets
+document.addEventListener("click", (e) => {
+  if (!topActions?.classList.contains("tools-open")) return;
+  if (!topActions.contains(e.target)) {
+    topActions.classList.remove("tools-open");
+    btnSpecTools?.classList.remove("active");
+  }
+});
 btnFullscreen?.addEventListener("click", toggleBrowserFullscreen);
 btnMute.addEventListener("click", toggleMute);
 document.addEventListener("fullscreenchange", () => {
