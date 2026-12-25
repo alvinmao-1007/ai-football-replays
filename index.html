@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 足球去中心化競技場 — 賽事中心與重播</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Control & Broadcast Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" id="modeTag">4v4 AI</span>
+        <span class="brand-title">八角形足球競技場</span>
+      </div>
+
+      <!-- Broadcast Scoreboard -->
+      <div class="scoreboard" id="scoreboard">
+        <div class="team-pill team-a">
+          <span class="team-dot blue"></span>
+          <span id="teamAName">BLUE</span>
+        </div>
+        <div class="score-num" id="scoreA">0</div>
+        <div class="clock-box">
+          <div class="half-tag" id="halfTag">READY</div>
+          <div class="clock-time" id="clockTime">01:30</div>
+          <div class="shootout-tag hidden" id="shootoutTag">SO 0-0</div>
+        </div>
+        <div class="score-num" id="scoreB">0</div>
+        <div class="team-pill team-b">
+          <span id="teamBName">RED</span>
+          <span class="team-dot red"></span>
+        </div>
+      </div>
+
+      <!-- Quick Toggles -->
+      <div class="top-actions" id="topActions">
+        <button id="btnHub" class="chip highlight-btn spec-secondary" title="快捷鍵 H：開啟對戰總覽與精選資料庫">🏆 對戰總覽 [H]</button>
+        <button id="btnVision" class="chip spec-secondary" title="快捷鍵 V：顯示選中選手的 130° 視野扇形">視野 [V]</button>
+        <button id="btnSignals" class="chip active spec-secondary" title="快捷鍵 S：顯示暗號波紋與對手攔截虛線">暗號 [S]</button>
+        <button id="btnTags" class="chip active spec-secondary" title="快捷鍵 T：顯示選手標籤">標籤 [T]</button>
+        <button id="btnActionCam" class="chip active spec-secondary" title="快捷鍵 R：進球自動切換 2.25× 鏡頭放大 0.22× 慢動作特寫重播">🎥 特寫 [R]</button>
+        <button id="btnMute" class="chip active spec-secondary" title="快捷鍵 M：切換合成音效">🔊 音效 [M]</button>
+        <button id="btnStats" class="chip spec-secondary" title="開啟賽事數據面板">📊 數據</button>
+        <button id="btnSpecTools" class="chip hidden" title="展開／收合觀賽快捷工具">⚙ 工具</button>
+        <button id="btnFullscreen" class="chip hidden" title="切換瀏覽器全螢幕">⛶ 全螢幕</button>
+        <button id="btnSpectator" class="chip spectator-btn" title="快捷鍵 F：進入／退出全畫面觀賽模式">📺 觀賽模式 [F]</button>
+      </div>
+    </header>
+
+    <!-- Stall Warning Bar -->
+    <div id="stallBanner" class="stall-banner hidden">
+      <span id="stallText">消極控球警示</span>
+      <div class="stall-track"><div id="stallFill" class="stall-fill"></div></div>
+    </div>
+
+    <!-- Main Pitch Canvas Area -->
+    <main class="stage-wrap" id="dropZone">
+      <canvas id="pitchCanvas"></canvas>
+      <div id="centerBanner" class="center-banner hidden"></div>
+      <div id="dropOverlay" class="drop-overlay hidden">放開滑鼠以載入 .replay.jsonl.gz 重播檔</div>
+      <div class="inspector-hint" id="inspectorHint">點擊場上選手可檢視其有限視野盲區與暗號視角</div>
+    </main>
+
+    <!-- Bottom Controls & Ticker -->
+    <footer class="bottom-dock">
+      <!-- Live Ticker -->
+      <div class="ticker-bar">
+        <span class="ticker-badge" id="modeBadge">OFFLINE</span>
+        <div class="ticker-text" id="tickerText">載入重播檔，或於下方啟動一場即時 10 進程 AI 對戰！</div>
+      </div>
+
+      <!-- Timeline & Replay Controls -->
+      <div class="controls-row">
+        <div class="playback-group">
+          <button id="btnPlayPause" class="btn primary" title="空白鍵">▶ 播放</button>
+          <select id="speedSelect" title="播放倍速">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="2">2.0×</option>
+            <option value="4">4.0×</option>
+          </select>
+          <span class="frame-counter" id="frameCounter">0 / 0</span>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="bookmark-layer" id="bookmarkLayer"></div>
+          <input type="range" id="timelineSlider" min="0" max="0" value="0" />
+        </div>
+
+        <div class="io-group">
+          <select id="replaySelect" title="選擇伺服器重播檔">
+            <option value="">-- 選擇已存重播 --</option>
+          </select>
+          <label class="btn file-btn">
+            📂 載入重播
+            <input type="file" id="fileInput" accept=".gz,.jsonl,.json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Match Launcher -->
+      <div class="live-launcher">
+        <span class="live-label">⚡ 即時對戰：</span>
+        <select id="squadASelect"></select>
+        <span class="vs-label">VS</span>
+        <select id="squadBSelect"></select>
+        <label class="seed-label">種子 <input type="number" id="seedInput" value="42" /></label>
+        <label class="check-label"><input type="checkbox" id="overtimeCheck" /> 加時賽</label>
+        <select id="livePaceSelect" title="即時模擬倍速">
+          <option value="1" selected>1× 即時</option>
+          <option value="2">2× 快節奏</option>
+        </select>
+        <button id="btnStartLive" class="btn accent">▶ 開始即時對戰</button>
+        <span class="ws-status" id="wsStatus">WS 未連線</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Stats Summary Modal -->
+  <div id="statsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>賽事統計與名場面摘要</h2>
+        <button id="btnCloseStats" class="chip">✕</button>
+      </div>
+      <div id="statsBody" class="modal-body">尚未有完賽數據。</div>
+    </div>
+  </div>
+
+  <!-- Match Hub Modal (Top 10 Highlights + All 612 Matches + Standings) -->
+  <div id="hubModal" class="modal hidden">
+    <div class="modal-card hub-card">
+      <div class="modal-header">
+        <div class="hub-title-row">
+          <h2>🏆 AI 足球賽事中心</h2>
+          <span class="hub-count" id="hubTotalBadge">載入中...</span>
+        </div>
+        <button id="btnCloseHub" class="chip">✕</button>
+      </div>
+
+      <div class="hub-tabs">
+        <button class="hub-tab active" data-tab="highlights">🏆 十場精選</button>
+        <button class="hub-tab" data-tab="all">📚 全部對戰</button>
+        <button class="hub-tab" data-tab="standings">📈 4v4 總戰績</button>
+      </div>
+
+      <!-- Tab: Top 10 Highlights -->
+      <div id="tabHighlights" class="hub-panel">
+        <div id="highlightsGrid" class="highlights-grid"></div>
+      </div>
+
+      <!-- Tab: All Matches Browser -->
+      <div id="tabAll" class="hub-panel hidden">
+        <div class="filter-bar">
+          <select id="filterSeries"><option value="">全部系列賽</option></select>
+          <select id="filterTeam"><option value="">全部隊伍</option></select>
+          <select id="filterMode">
+            <option value="">全部模式</option>
+            <option value="4v4">4v4</option>
+            <option value="5v5">5v5</option>
+          </select>
+          <select id="filterTag">
+            <option value="">全部標籤</option>
+            <option value="逆轉">🔥 逆轉</option>
+            <option value="烏龍">😂 烏龍</option>
+            <option value="門柱">🥅 門柱(≥8)</option>
+            <option value="進球戰">⚽ 進球戰(≥6)</option>
+            <option value="激戰">⚔️ 激戰</option>
+            <option value="平手">🤝 平手</option>
+          </select>
+          <select id="sortMatches">
+            <option value="drama">排序：精采度</option>
+            <option value="goals">排序：總進球</option>
+            <option value="posts">排序：中柱數</option>
+            <option value="og">排序：烏龍數</option>
+            <option value="name">排序：系列/檔名</option>
+          </select>
+          <input type="text" id="filterSearch" placeholder="搜尋隊名 / 種子 / 檔名..." />
+        </div>
+        <div class="match-list-meta" id="matchListMeta"></div>
+        <div id="allMatchesList" class="match-list"></div>
+        <button id="btnLoadMore" class="btn load-more hidden">載入更多場次</button>
+      </div>
+
+      <!-- Tab: Standings -->
+      <div id="tabStandings" class="hub-panel hidden">
+        <p class="standings-note">※ 統計涵蓋 <code>replays/</code> 內所有 4v4 已保存對戰紀錄（不同隊伍參與場數與對手組合不同，供風格與火力參考）。</p>
+        <div id="standingsWrap" class="standings-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
