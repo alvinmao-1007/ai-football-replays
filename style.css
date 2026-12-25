@@ -1253,3 +1253,116 @@ body.spectator-mode .bottom-dock .ticker-bar {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================
+   Bulletproof Tablet Flex-Lock Fix (no clipped bottom dock!)
+   ========================================== */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+}
+
+.app-shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.top-bar {
+  flex: 0 0 auto;
+  z-index: 30;
+}
+
+.stall-banner {
+  flex: 0 0 auto;
+  z-index: 25;
+}
+
+.stage-wrap {
+  flex: 1 1 0%;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+#pitchCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.bottom-dock {
+  flex: 0 0 auto;
+  z-index: 35;
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.controls-row {
+  width: 100%;
+  min-width: 0;
+}
+
+.playback-group {
+  flex-shrink: 0;
+}
+
+.timeline-wrap {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+
+/* Spectator mode: keep solid docked bottom bar inside the flex box (never covered!) */
+body.spectator-mode .top-bar {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  height: auto;
+  min-height: 50px;
+}
+
+body.spectator-mode .stage-wrap {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: auto;
+  flex: 1 1 0%;
+  min-height: 0 !important;
+}
+
+body.spectator-mode .bottom-dock {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  width: 100%;
+  border-radius: 0;
+  opacity: 1 !important;
+  background: #0a1222;
+  border-top: 1.5px solid #26395c;
+  padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+}
+
+body.spectator-mode .bottom-dock .ticker-bar {
+  display: none;
+}
